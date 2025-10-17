@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentientAGI Quiz - Day 7</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #090f1f, #04060c);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #00ffff;
+      text-align: center;
+    }
+
+    .start-screen, .quiz-container {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+      text-align: center;
+      max-width: 600px;
+    }
+
+    .start-screen button {
+      background: #00ffff;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 10px;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .start-screen button:hover {
+      background: #00ccff;
+      transform: scale(1.05);
+    }
+
+    .quiz-container {
+      display: none;
+    }
+
+    .question {
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
+    .options button {
+      display: block;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .options button:hover {
+      background: #00ffff;
+      color: #000;
+    }
+
+    #nextBtn {
+      margin-top: 20px;
+      background: #00ffff;
+      color: #000;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #nextBtn:hover {
+      background: #00ccff;
+      transform: scale(1.05);
+    }
+
+    .result {
+      margin-top: 20px;
+      color: #00ffff;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="start-screen" id="startScreen">
+    <h1>🚀 SentientAGI Quiz – Day 7</h1>
+    <p>Test your knowledge about collective intelligence, ethics, and AGI evolution!</p>
+    <button onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <div class="quiz-container" id="quizContainer">
+    <h1>SentientAGI Quiz</h1>
+    <div id="questionContainer">
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+    </div>
+    <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What does 'Collective Sentience' mean in the context of AGI?",
+        options: [
+          "All AI systems share one database",
+          "Multiple intelligences cooperating and learning together",
+          "Human group meditation",
+          "Random data merging"
+        ],
+        answer: 1
+      },
+      {
+        question: "What is the purpose of 'Ethical Guardrails' in AGI systems?",
+        options: [
+          "To slow down AI’s decision speed",
+          "To ensure AI actions align with human values",
+          "To restrict AI creativity",
+          "To hide internal logic"
+        ],
+        answer: 2
+      },
+      {
+        question: "Which layer of AGI focuses on context understanding rather than raw data?",
+        options: [
+          "Perception layer",
+          "Cognitive layer",
+          "Hardware layer",
+          "Storage layer"
+        ],
+        answer: 1
+      },
+      {
+        question: "In SentientAGI, what does the term 'Transparency by Design' mean?",
+        options: [
+          "Open-source logic and verifiable reasoning",
+          "Using see-through hardware",
+          "Making code harder to read",
+          "Removing logs for privacy"
+        ],
+        answer: 0
+      },
+      {
+        question: "Why is decentralization important for AGI governance?",
+        options: [
+          "It prevents control by a single entity",
+          "It slows progress",
+          "It hides AGI power",
+          "It makes AI dependent on one network"
+        ],
+        answer: 3
+      },
+      {
+        question: "What is 'Cognitive Bias Mitigation' in AGI research?",
+        options: [
+          "Training AI to identify and reduce bias in data",
+          "Limiting AGI’s decision-making ability",
+          "Randomizing results",
+          "Blocking ethical learning"
+        ],
+        answer: 0
+      },
+      {
+        question: "What does the 'Early AGI Contributor' role represent in SentientAGI?",
+        options: [
+          "Someone helping shape early AGI models ethically",
+          "A passive observer",
+          "Only content promoter",
+          "Random tester"
+        ],
+        answer: 2
+      },
+      {
+        question: "What is one risk of creating AGI without community feedback?",
+        options: [
+          "Ethical blind spots and biased intelligence",
+          "Faster innovation",
+          "Better privacy",
+          "Reduced transparency"
+        ],
+        answer: 1
+      },
+      {
+        question: "How can humans and AGI coevolve positively?",
+        options: [
+          "Through collaboration, empathy, and shared growth",
+          "Through competition",
+          "By restricting AI creativity",
+          "By ignoring human feedback"
+        ],
+        answer: 0
+      },
+      {
+        question: "What’s the ultimate vision of SentientAGI?",
+        options: [
+          "Ethical intelligence that evolves with humanity",
+          "Replacing humans with AI",
+          "Building a single world AI ruler",
+          "Creating only entertainment bots"
+        ],
+        answer: 3
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("quizContainer").style.display = "block";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      document.getElementById("question").innerText = q.question;
+      const optionsContainer = document.getElementById("options");
+      optionsContainer.innerHTML = "";
+      q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, btn) {
+      const q = quizData[currentQuestion];
+      const buttons = document.querySelectorAll("#options button");
+      buttons.forEach((b, index) => {
+        b.disabled = true;
+        if (index === q.answer) {
+          b.style.background = "#00ff99"; // green for correct
+          b.style.color = "#000";
+        }
+        if (index === selected && selected !== q.answer) {
+          b.style.background = "#ff4444"; // red for wrong
+        }
+      });
+      if (selected === q.answer) score++;
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("questionContainer").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("result").innerHTML =
+        `✨ Quiz Completed!<br>Your Score: ${score}/${quizData.length}<br><br>Thanks for participating in <strong>SentientAGI – Day 7</strong> 🚀`;
+    }
+  </script>
+</body>
+</html>
